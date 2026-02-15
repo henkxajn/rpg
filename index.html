@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hex RPG – Tech Prototype (Phaser 3)</title>
+  <style>
+    :root{
+      --bg:#0f1220;
+      --panel:#151a2e;
+      --panel2:#101427;
+      --text:#e9ecff;
+      --muted:#b8c0ff;
+      --accent:#7cf7d4;
+      --danger:#ff6b81;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 900px at 20% 10%, #1a1f38 0%, var(--bg) 60%, #070914 100%);
+      color:var(--text);
+      font-family:var(--sans);
+      overflow:hidden;
+    }
+    #wrap{
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      height:100vh;
+      width:100vw;
+    }
+    #game{
+      position:relative;
+      height:100%;
+      width:100%;
+    }
+    #ui{
+      height:100%;
+      width:100%;
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
+      border-left:1px solid rgba(255,255,255,0.08);
+      padding:14px 14px 10px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .card{
+      background: rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:14px;
+      padding:12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .title{
+      font-weight:700;
+      letter-spacing:0.2px;
+      margin:0 0 6px 0;
+      font-size:14px;
+      color:var(--muted);
+      text-transform:uppercase;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns: 110px 1fr;
+      gap:6px 10px;
+      font-family:var(--mono);
+      font-size:13px;
+      line-height:1.25;
+    }
+    .kv .k{opacity:0.85}
+    .kv .v{color:var(--accent)}
+    #log{
+      flex:1;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+    }
+    #logList{
+      flex:1;
+      min-height:0;
+      overflow:auto;
+      font-family:var(--mono);
+      font-size:12px;
+      line-height:1.35;
+      padding-right:6px;
+      scrollbar-width: thin;
+    }
+    .logline{
+      padding:6px 8px;
+      border-radius:10px;
+      background: rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.06);
+      margin:0 0 8px 0;
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+    .logline.error{
+      border-color: rgba(255,107,129,0.35);
+      background: rgba(255,107,129,0.10);
+      color:#ffd6dd;
+    }
+    .hint{
+      font-size:12px;
+      opacity:0.9;
+      margin:0;
+    }
+    code{font-family:var(--mono)}
+    a{color:var(--accent)}
+    .row{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      font-family:var(--mono);
+      font-size:12px;
+      opacity:0.95;
+    }
+    button{
+      appearance:none;
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color:var(--text);
+      border-radius:12px;
+      padding:9px 10px;
+      font-family:var(--mono);
+      font-size:12px;
+      cursor:pointer;
+    }
+    button:hover{background: rgba(255,255,255,0.10)}
+    button:active{transform: translateY(1px)}
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="game"></div>
+
+    <aside id="ui">
+      <div class="card">
+        <p class="title">Status</p>
+        <div class="kv">
+          <div class="k">Seed</div><div class="v" id="seedVal">—</div>
+          <div class="k">Player (q,r)</div><div class="v" id="posVal">—</div>
+          <div class="k">Terrain</div><div class="v" id="terrainVal">—</div>
+          <div class="k">Opis</div><div class="v" id="descVal">—</div>
+          <div class="k">Hover (q,r)</div><div class="v" id="hoverVal">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="title">Sterowanie</p>
+        <p class="hint">
+          Kliknij sąsiedni heks, żeby wykonać ruch (tylko 6 sąsiadów).<br>
+          <code>R</code> – regeneruj świat (ten sam seed), <code>N</code> – nowy seed.
+        </p>
+        <div class="row" style="margin-top:10px;">
+          <button id="btnRegen">Regeneruj (R)</button>
+          <button id="btnNewSeed">Nowy seed (N)</button>
+        </div>
+      </div>
+
+      <div id="log" class="card">
+        <p class="title">Log</p>
+        <div id="logList" aria-live="polite"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Phaser 3 from CDN (no bundler) -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>
